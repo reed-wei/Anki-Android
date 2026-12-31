@@ -1,9 +1,11 @@
 # About this fork
 
-This is an unofficial fork of [AnkiDroid](https://github.com/ankidroid/Anki-Android) for use with AnkiGlasses. It adds two `ContentProvider` endpoints:
+This unofficial fork adds two `ContentProvider` endpoints to [AnkiDroid](https://github.com/ankidroid/Anki-Android):
 
 - **Read-only media access** (`/media/files/<filename>`) lets external apps open local card images and audio by filename. It requires both the existing card database permission and the separate `READ_COLLECTION_MEDIA` permission.
-- **Native undo** (`/undo`, via `ContentResolver.update`) undoes the latest operation in the collection's shared undo stack. It is not limited to an AnkiGlasses rating.
+- **Native undo** (`/undo`, via `ContentResolver.update`) undoes the latest operation in the collection's shared undo stack, regardless of its type or which app performed it.
+
+**This fork does not accept third-party changes.** Please submit pull requests to the [official AnkiDroid repository](https://github.com/ankidroid/Anki-Android/pulls).
 
 <!-- upstream-sync -->
 **Last upstream sync:** 2026-12-31 05:34:17 UTC ([`123506485ba`](https://github.com/ankidroid/Anki-Android/commit/123506485baea46992e1a8cdb143fc7dd7942254))
@@ -68,12 +70,6 @@ Install
         src="https://github.com/user-attachments/assets/713d71c5-3dec-4ec4-a3f2-8d28d025a9c6"/></a>
 
 </div>
-
-Signing certificate fingerprint to [verify](https://developer.android.com/studio/command-line/apksigner#usage-verify) the APK:
-```
-SHA-256: 2071534f0f4b5e54ae952dd275d70da6e3459ee69909d2ab1b4843c4c5b21a45 
-SHA-1: f24e06a3657b190a12671100402df32d7b9b3d36
-```
 
 Wiki
 ----
