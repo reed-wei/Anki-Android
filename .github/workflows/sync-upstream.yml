@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: sync-upstream
@@ -17,38 +16,15 @@ jobs:
   sync:
     if: github.repository == 'reed-wei/Anki-Android' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-      UPSTREAM: ankidroid/Anki-Android
+    timeout-minutes: 10
     steps:
-      - name: Open and merge the upstream sync pull request
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge upstream while preserving the fork README
         shell: bash
         run: |
-          ahead=$(gh api "repos/$REPO/compare/main...ankidroid:main" --jq '.ahead_by')
-          if [[ "$ahead" == 0 ]]; then
-            echo "No upstream commits to sync."
-            exit 0
-          fi
-
-          pr=$(gh api --method GET "repos/$REPO/pulls" \
-            -f state=open -f base=main -f head=ankidroid:main --jq '.[0].number // empty')
-          if [[ -z "$pr" ]]; then
-            pr=$(gh api --method POST "repos/$REPO/pulls" \
-              -f title="Sync upstream AnkiDroid" -f base=main -f head=ankidroid:main \
-              -F maintainer_can_modify=false \
-              -f body="Syncs $UPSTREAM:main into this fork. The weekly workflow merges it unless GitHub blocks the merge." \
-              --jq '.number')
-          fi
-
-          head=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
-          echo "Merging https://github.com/$REPO/pull/$pr at $head"
-          result=$(gh api --method PUT "repos/$REPO/pulls/$pr/merge" \
-            -f sha="$head" -f merge_method=merge -f commit_title="Merge upstream AnkiDroid" \
-            -f commit_message="Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
-            --jq '.merged')
-          if [[ "$result" != true ]]; then
-            echo "::error::GitHub did not merge upstream sync PR #$pr."
-            exit 1
-          fi
+          git fetch --no-tags https://github.com/ankidroid/Anki-Android.git refs/heads/main
+          bash .github/scripts/sync-upstream.sh FETCH_HEAD
+          git push origin HEAD:refs/heads/main

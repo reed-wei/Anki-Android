@@ -1,3 +1,18 @@
+# About this fork
+
+This is an unofficial fork of [AnkiDroid](https://github.com/ankidroid/Anki-Android) for use with AnkiGlasses. It adds two `ContentProvider` endpoints:
+
+- **Read-only media access** (`/media/files/<filename>`) lets external apps open local card images and audio by filename. It requires both the existing card database permission and the separate `READ_COLLECTION_MEDIA` permission.
+- **Native undo** (`/undo`, via `ContentResolver.update`) undoes the latest operation in the collection's shared undo stack. It is not limited to an AnkiGlasses rating.
+
+<!-- upstream-sync -->
+**Last upstream sync:** 2026-12-31 05:34:17 UTC ([`123506485ba`](https://github.com/ankidroid/Anki-Android/commit/123506485baea46992e1a8cdb143fc7dd7942254))
+<!-- /upstream-sync -->
+
+The [weekly sync workflow](.github/workflows/sync-upstream.yml) merges upstream `main` automatically, keeps this README, and stops if another file has a merge conflict. The sync record changes only when new upstream commits are merged.
+
+---
+
 <p align="center">
 <img alt="" src="docs/graphics/logos/banner_readme.png"/>
 </p>
@@ -13,7 +28,7 @@
 <a href="https://discord.gg/qjzcRTx"><img src="https://img.shields.io/discord/368267295601983490"></img></a>
 <a href="https://github.com/ankidroid/Anki-Android/blob/main/COPYING"><img src="https://img.shields.io/github/license/ankidroid/Anki-Android" alt="license"/></a>
 
-# AnkiDroid
+## AnkiDroid upstream project
 An official port of the open source [Anki](https://apps.ankiweb.net/index.html) spaced repetition flashcard system to Android. Memorize anything with AnkiDroid!
 
 <img src="docs/graphics/logos/ankidroid_logo.png" align="right" width="40%" height="100%"></img>
