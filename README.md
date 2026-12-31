@@ -10,3 +10,9 @@ This unofficial fork adds two `ContentProvider` endpoints to [AnkiDroid](https:/
 <!-- upstream-sync -->
 **Last upstream sync:** 2026-12-31 05:34:17 UTC ([`123506485ba`](https://github.com/ankidroid/Anki-Android/commit/123506485baea46992e1a8cdb143fc7dd7942254))
 <!-- /upstream-sync -->
+
+<!-- fork-apk -->
+The APK download and file checksums will appear here after the first successful build.
+<!-- /fork-apk -->
+
+The APK uses this fork's signing key, not the official AnkiDroid key. It cannot update an official install in place. Back up your collection before switching builds.
