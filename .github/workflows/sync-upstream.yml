@@ -1,0 +1,45 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '17 16 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'reed-wei/Anki-Android' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      UPSTREAM: ankidroid/Anki-Android
+    steps:
+      - name: Open an upstream sync pull request if needed
+        shell: bash
+        run: |
+          ahead=$(gh api "repos/$REPO/compare/main...ankidroid:main" --jq '.ahead_by')
+          if [[ "$ahead" == 0 ]]; then
+            echo "No upstream commits to sync."
+            exit 0
+          fi
+
+          existing=$(gh api --method GET "repos/$REPO/pulls" \
+            -f state=open -f base=main -f head=ankidroid:main --jq '.[0].html_url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "The open PR already tracks upstream main: $existing"
+            exit 0
+          fi
+
+          gh api --method POST "repos/$REPO/pulls" \
+            -f title="Sync upstream AnkiDroid" -f base=main -f head=ankidroid:main \
+            -f body="Syncs $UPSTREAM:main into this fork. Review and merge manually; resolve any conflicts before merging." \
+            --jq '.html_url'
