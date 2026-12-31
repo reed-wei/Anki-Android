@@ -41,5 +41,6 @@ jobs:
 
           gh api --method POST "repos/$REPO/pulls" \
             -f title="Sync upstream AnkiDroid" -f base=main -f head=ankidroid:main \
+            -F maintainer_can_modify=false \
             -f body="Syncs $UPSTREAM:main into this fork. Review and merge manually; resolve any conflicts before merging." \
             --jq '.html_url'
