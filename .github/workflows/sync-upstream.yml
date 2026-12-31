@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 concurrency:
@@ -23,7 +23,7 @@ jobs:
       REPO: ${{ github.repository }}
       UPSTREAM: ankidroid/Anki-Android
     steps:
-      - name: Open an upstream sync pull request if needed
+      - name: Open and merge the upstream sync pull request
         shell: bash
         run: |
           ahead=$(gh api "repos/$REPO/compare/main...ankidroid:main" --jq '.ahead_by')
@@ -32,15 +32,23 @@ jobs:
             exit 0
           fi
 
-          existing=$(gh api --method GET "repos/$REPO/pulls" \
-            -f state=open -f base=main -f head=ankidroid:main --jq '.[0].html_url // empty')
-          if [[ -n "$existing" ]]; then
-            echo "The open PR already tracks upstream main: $existing"
-            exit 0
+          pr=$(gh api --method GET "repos/$REPO/pulls" \
+            -f state=open -f base=main -f head=ankidroid:main --jq '.[0].number // empty')
+          if [[ -z "$pr" ]]; then
+            pr=$(gh api --method POST "repos/$REPO/pulls" \
+              -f title="Sync upstream AnkiDroid" -f base=main -f head=ankidroid:main \
+              -F maintainer_can_modify=false \
+              -f body="Syncs $UPSTREAM:main into this fork. The weekly workflow merges it unless GitHub blocks the merge." \
+              --jq '.number')
           fi
 
-          gh api --method POST "repos/$REPO/pulls" \
-            -f title="Sync upstream AnkiDroid" -f base=main -f head=ankidroid:main \
-            -F maintainer_can_modify=false \
-            -f body="Syncs $UPSTREAM:main into this fork. Review and merge manually; resolve any conflicts before merging." \
-            --jq '.html_url'
+          head=$(gh api "repos/$REPO/pulls/$pr" --jq '.head.sha')
+          echo "Merging https://github.com/$REPO/pull/$pr at $head"
+          result=$(gh api --method PUT "repos/$REPO/pulls/$pr/merge" \
+            -f sha="$head" -f merge_method=merge -f commit_title="Merge upstream AnkiDroid" \
+            -f commit_message="Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>" \
+            --jq '.merged')
+          if [[ "$result" != true ]]; then
+            echo "::error::GitHub did not merge upstream sync PR #$pr."
+            exit 1
+          fi
