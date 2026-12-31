@@ -12,7 +12,10 @@ This unofficial fork adds two `ContentProvider` endpoints to [AnkiDroid](https:/
 <!-- /upstream-sync -->
 
 <!-- fork-apk -->
-The APK download and file checksums will appear here after the first successful build.
+**Download:** [AnkiDroid-fork.apk](https://github.com/reed-wei/Anki-Android/releases/download/fork-apk-52918235080-1/AnkiDroid-fork.apk)
+
+- SHA-256: `226e8055ad5adb027e8d63605e46baeb49882b14a48e484ca317c6aa3399d254`
+- SHA-1: `dfcf5c595f550b02979728b2a12bfd46dd111f65`
 <!-- /fork-apk -->
 
 The APK uses this fork's signing key, not the official AnkiDroid key. It cannot update an official install in place. Back up your collection before switching builds.
